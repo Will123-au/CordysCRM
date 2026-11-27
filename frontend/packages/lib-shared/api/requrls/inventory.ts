@@ -1,0 +1,9 @@
+export const GetInventoryDeviceListUrl = '/inventory/device/page'; // 设备列表
+export const GetInventoryDeviceUrl = '/inventory/device/get'; // 设备详情
+export const AddInventoryDeviceUrl = '/inventory/device/add'; // 新增设备
+export const UpdateInventoryDeviceUrl = '/inventory/device/update'; // 编辑设备
+export const UpdateInventoryDeviceStatusUrl = '/inventory/device/status'; // 快速改状态
+export const DeleteInventoryDeviceUrl = '/inventory/device/delete'; // 删除设备
+export const BatchDeleteInventoryDeviceUrl = '/inventory/device/batch/delete'; // 批量删除
+export const GetInventoryStatisticsUrl = '/inventory/device/statistics'; // 库存看板
+export const GetInventoryListingUrl = '/inventory/device/listing'; // 生成发帖文字

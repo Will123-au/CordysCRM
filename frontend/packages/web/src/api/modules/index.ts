@@ -8,6 +8,7 @@ import useCustomFormApi from '@lib/shared/api/modules/customForm';
 import useDashboard from '@lib/shared/api/modules/dashboard';
 import useFollowApi from '@lib/shared/api/modules/follow';
 import useHomeApi from '@lib/shared/api/modules/home';
+import useInventoryApi from '@lib/shared/api/modules/inventory';
 import useOpportunityApi from '@lib/shared/api/modules/opportunity';
 import useOrderApi from '@lib/shared/api/modules/order';
 import useProductApi from '@lib/shared/api/modules/product';
@@ -51,6 +52,7 @@ const agentApi = useAgentApi(CDR);
 const moduleApi = useModuleApi(CDR);
 const followApi = useFollowApi(CDR);
 const productApi = useProductApi(CDR);
+const inventoryApi = useInventoryApi(CDR);
 const messageApi = useMessageApi(CDR);
 const licenseApi = useLicenseApi(CDR);
 const customerApi = useCustomerApi(CDR);
@@ -986,3 +988,15 @@ export const {
   testApprovalWebHook,
   getCCStatistic,
 } = processApi;
+
+export const {
+  getInventoryDeviceList,
+  getInventoryDevice,
+  addInventoryDevice,
+  updateInventoryDevice,
+  updateInventoryDeviceStatus,
+  deleteInventoryDevice,
+  batchDeleteInventoryDevice,
+  getInventoryStatistics,
+  getInventoryListing,
+} = inventoryApi;

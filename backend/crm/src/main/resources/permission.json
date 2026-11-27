@@ -432,6 +432,30 @@
     ]
   },
   {
+    "id": "INVENTORY_MANAGEMENT",
+    "name": "permission.inventory_management.name",
+    "children": [
+      {
+        "id": "INVENTORY_MANAGEMENT_DEVICE",
+        "name": "permission.inventory_management.device.name",
+        "permissions": [
+          {
+            "id": "INVENTORY:READ"
+          },
+          {
+            "id": "INVENTORY:ADD"
+          },
+          {
+            "id": "INVENTORY:UPDATE"
+          },
+          {
+            "id": "INVENTORY:DELETE"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "DASHBOARD_MANAGEMENT",
     "name": "permission.dashboard_management.name",
     "license": false,

@@ -1,0 +1,60 @@
+name: inventory-image
+
+run-name: 构建设备库存镜像 (${{ github.ref_name }})
+
+on:
+  push:
+    branches:
+      - feature/inventory-device
+  workflow_dispatch:
+    inputs:
+      baseImage:
+        description: '官方基础镜像（要和代码版本一致）'
+        default: '1panel/cordys-crm:v1.9.7'
+        required: true
+      architecture:
+        description: 'Architecture'
+        required: true
+        default: 'linux/amd64'
+        type: choice
+        options:
+          - linux/amd64
+          - linux/arm64
+          - linux/amd64,linux/arm64
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cordys-crm" >> "$GITHUB_ENV"
+          echo "SHORT_SHA=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: installer/Dockerfile.inventory
+          platforms: ${{ github.event.inputs.architecture || 'linux/amd64' }}
+          build-args: |
+            BASE_IMAGE=${{ github.event.inputs.baseImage || '1panel/cordys-crm:v1.9.7' }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:inventory
+            ${{ env.IMAGE }}:inventory-${{ env.SHORT_SHA }}

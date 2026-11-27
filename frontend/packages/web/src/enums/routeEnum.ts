@@ -93,7 +93,13 @@ export enum CustomFormRouteEnum {
   CUSTOM_FORM_INDEX = 'customFormIndex',
 }
 
+export enum InventoryRouteEnum {
+  INVENTORY = 'inventory',
+  INVENTORY_DEVICE = 'inventoryDevice',
+}
+
 export const AppRouteEnum = {
+  ...InventoryRouteEnum,
   ...SystemRouteEnum,
   ...OpportunityRouteEnum,
   ...ClueRouteEnum,

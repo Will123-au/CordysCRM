@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.cordys.crm.inventory.mapper.ExtInventoryDeviceMapper">
+
+    <sql id="columns">
+        d.id, d.organization_id, d.device_no, d.category, d.brand, d.model, d.serial_number, d.spec,
+        d.condition_grade, d.battery_health, d.test_notes, d.status, d.currency, d.purchase_source,
+        d.purchase_date, d.purchase_price, d.parts_cost, d.other_cost, d.list_price, d.listing_url,
+        d.sale_date, d.sale_price, d.sale_channel, d.customer_id, d.buyer_name, d.hours_spent, d.remark,
+        d.create_user, d.create_time, d.update_user, d.update_time
+    </sql>
+
+    <select id="list" resultType="cn.cordys.crm.inventory.dto.response.InventoryDeviceResponse">
+        select
+        <include refid="columns"/>,
+        c.name as customer_name
+        from inventory_device d
+        left join customer c on c.id = d.customer_id
+        where d.organization_id = #{orgId}
+        <if test="request.currency != null and request.currency != ''">
+            and d.currency = #{request.currency}
+        </if>
+        <if test="request.category != null and request.category != ''">
+            and d.category = #{request.category}
+        </if>
+        <if test="request.statuses != null and request.statuses.size() > 0">
+            and d.status in
+            <foreach collection="request.statuses" item="s" open="(" close=")" separator=",">
+                #{s}
+            </foreach>
+        </if>
+        <if test="request.inStockOnly != null and request.inStockOnly">
+            and d.status in ('IN_TRANSIT', 'REFURBISHING', 'LISTED', 'RESERVED')
+        </if>
+        <if test="request.keyword != null and request.keyword != ''">
+            and (
+            d.model like concat('%', #{request.keyword}, '%')
+            or d.brand like concat('%', #{request.keyword}, '%')
+            or d.device_no like concat('%', #{request.keyword}, '%')
+            or d.serial_number like concat('%', #{request.keyword}, '%')
+            or d.spec like concat('%', #{request.keyword}, '%')
+            or d.buyer_name like concat('%', #{request.keyword}, '%')
+            )
+        </if>
+        <choose>
+            <when test="sortSql != null and sortSql != ''">
+                order by ${sortSql}, d.create_time desc
+            </when>
+            <otherwise>
+                order by d.create_time desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getById" resultType="cn.cordys.crm.inventory.dto.response.InventoryDeviceResponse">
+        select
+        <include refid="columns"/>,
+        c.name as customer_name
+        from inventory_device d
+        left join customer c on c.id = d.customer_id
+        where d.id = #{id} and d.organization_id = #{orgId}
+    </select>
+
+    <select id="listByCurrency" resultType="cn.cordys.crm.inventory.domain.InventoryDevice">
+        select
+        <include refid="columns"/>
+        from inventory_device d
+        where d.organization_id = #{orgId} and d.currency = #{currency}
+    </select>
+
+    <update id="updateFull">
+        update inventory_device
+        set device_no       = #{device.deviceNo},
+            category        = #{device.category},
+            brand           = #{device.brand},
+            model           = #{device.model},
+            serial_number   = #{device.serialNumber},
+            spec            = #{device.spec},
+            condition_grade = #{device.conditionGrade},
+            battery_health  = #{device.batteryHealth},
+            test_notes      = #{device.testNotes},
+            status          = #{device.status},
+            currency        = #{device.currency},
+            purchase_source = #{device.purchaseSource},
+            purchase_date   = #{device.purchaseDate},
+            purchase_price  = #{device.purchasePrice},
+            parts_cost      = #{device.partsCost},
+            other_cost      = #{device.otherCost},
+            list_price      = #{device.listPrice},
+            listing_url     = #{device.listingUrl},
+            sale_date       = #{device.saleDate},
+            sale_price      = #{device.salePrice},
+            sale_channel    = #{device.saleChannel},
+            customer_id     = #{device.customerId},
+            buyer_name      = #{device.buyerName},
+            hours_spent     = #{device.hoursSpent},
+            remark          = #{device.remark},
+            update_user     = #{device.updateUser},
+            update_time     = #{device.updateTime}
+        where id = #{device.id}
+          and organization_id = #{device.organizationId}
+    </update>
+</mapper>

@@ -90,6 +90,13 @@ public class PermissionConstants {
     public static final String PRODUCT_MANAGEMENT_EXPORT = "PRODUCT_MANAGEMENT:EXPORT";
     /*------ end: PRODUCT_MANAGEMENT ------*/
 
+    /*------ start: INVENTORY ------*/
+    public static final String INVENTORY_READ = "INVENTORY:READ";
+    public static final String INVENTORY_ADD = "INVENTORY:ADD";
+    public static final String INVENTORY_UPDATE = "INVENTORY:UPDATE";
+    public static final String INVENTORY_DELETE = "INVENTORY:DELETE";
+    /*------ end: INVENTORY ------*/
+
     /*------ start: OPPORTUNITY_MANAGEMENT ------*/
     public static final String OPPORTUNITY_MANAGEMENT_READ = "OPPORTUNITY_MANAGEMENT:READ";
     public static final String OPPORTUNITY_MANAGEMENT_ADD = "OPPORTUNITY_MANAGEMENT:ADD";

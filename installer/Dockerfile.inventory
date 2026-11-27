@@ -1,0 +1,33 @@
+# 在官方镜像的基础上，只替换应用代码（加入设备库存模块）。
+# 官方镜像里的 cockpit、mcp、启动脚本等保持不变，所以不需要私有构建资源。
+# BASE_IMAGE 要和本分支所基于的官方版本一致（当前是 v1.9.7）。
+ARG BASE_IMAGE=1panel/cordys-crm:v1.9.7
+
+FROM --platform=${BUILDPLATFORM} node:22-slim AS frontend
+WORKDIR /frontend
+COPY frontend /frontend
+RUN npm install -g pnpm@10.4.1 && \
+    pnpm install && \
+    pnpm run build
+
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /build
+COPY . /build
+COPY --from=frontend /frontend/packages/web/dist /build/frontend/packages/web/dist
+COPY --from=frontend /frontend/packages/mobile/dist /build/frontend/packages/mobile/dist
+RUN ./mvnw clean package -DskipTests -pl '!frontend' && \
+    mkdir backend/app/target/dependency && \
+    cd backend/app/target/dependency && \
+    jar -xf ../*.jar
+
+FROM ${BASE_IMAGE}
+
+ARG DEPENDENCY=/build/backend/app/target/dependency
+
+# 依赖整体替换，避免新旧版本的 jar 同时存在
+RUN rm -rf /app/lib
+COPY --from=build ${DEPENDENCY}/BOOT-INF/lib /app/lib
+COPY --from=build ${DEPENDENCY}/META-INF /app/META-INF
+COPY --from=build ${DEPENDENCY}/org /app/org
+COPY --from=build ${DEPENDENCY}/BOOT-INF/classes /app
+COPY --from=build /build/backend/app/src/main/resources/static /app/static
